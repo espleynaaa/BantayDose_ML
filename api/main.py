@@ -4,7 +4,7 @@ import joblib
 import pandas as pd
 
 from fastapi import FastAPI
-from pydantic import BaseModel ,Field
+from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "bantaydose_model.pkl"
@@ -43,5 +43,6 @@ def predict(data: PredictionInput):
     return {
         'prediction': prediction,
         'label': 'potentially_unconfirmed' if prediction == 1 else 'not_flagged',
-        'unconfirmed_probability': round(probability, 4)
+        'unconfirmed_probability': round(probability, 4),
+        'notice': 'ML prediction only. Actual dose status depends on caregiver confirmation.'
     }
