@@ -1,10 +1,26 @@
-from pathlib import Path
-
+import os
 import joblib
 import pandas as pd
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.security import APIKeyHeader
 from pydantic import BaseModel, Field
+from pathlib import Path
+
+
+API_KEY = os.getenv("BANTAYDOSE_API_KEY")
+
+api_key_header = APIKeyHeader(
+    name="X-API-Key",
+    auto_error=False
+)
+
+async def verify_api_key(api_key: str = Depends(api_key_header)):
+    if not API_KEY or api_key != API_KEY:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing API key"
+        )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 MODEL_PATH = BASE_DIR / "models" / "bantaydose_model.pkl"
@@ -28,7 +44,7 @@ def root():
     return {'message': 'BantayDose API is running'}
 
 @app.post('/predict')
-def predict(data: PredictionInput):
+def predict(data: PredictionInput, _: None = Depends(verify_api_key)):
     input_df = pd.DataFrame([data.model_dump()])
     input_df = input_df[features]
 
